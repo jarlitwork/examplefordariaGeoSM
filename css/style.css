@@ -1,0 +1,1883 @@
+/* ============================================================
+   МАКРОЭКОНОМИЧЕСКИЙ АНАЛИЗ ТАЙВАНЯ — базовые стили
+   Сцена презентации: 1440 × 810 (масштабируется под экран)
+   ============================================================ */
+
+:root {
+  --color-primary: #234B9B;
+  --color-primary-08: rgba(35, 75, 155, 0.08);
+  --color-primary-15: rgba(35, 75, 155, 0.15);
+  --color-primary-25: rgba(35, 75, 155, 0.25);
+  --color-bg: #ffffff;
+
+  --font-title: 'Montserrat', sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
+
+  --stage-width: 1440px;
+  --stage-height: 810px;
+
+  /* Цветовая палитра для графиков (единый стиль Plotly) */
+  --chart-color-1: #234B9B;
+  --chart-color-2: #5B82C7;
+  --chart-color-3: #9FB6E3;
+  --chart-color-4: #E8A93B;
+  --chart-color-5: #E36464;
+  --chart-grid: #E3E8F2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-title);
+  background: #0e1a33;
+}
+
+/* ============================================================
+   КАСТОМНЫЙ КУРСОР — точка
+   ============================================================ */
+
+#stage-wrapper,
+#stage-wrapper * {
+  cursor: none;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s ease, width 0.15s ease, height 0.15s ease;
+  will-change: transform;
+}
+
+.cursor-dot.is-visible {
+  opacity: 1;
+}
+
+.cursor-dot.is-active {
+  width: 22px;
+  height: 22px;
+}
+
+/* ============================================================
+   ЭКРАН ВХОДА
+   ============================================================ */
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0e1a33 url("../assets/img/gate.svg") center center / cover no-repeat;
+  z-index: 1000;
+}
+
+.login-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  /* сдвиг формы вниз на 1/4 высоты экрана */
+  transform: translateY(25vh);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.login-label {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 22px;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.login-input {
+  width: 260px;
+  padding: 8px 4px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.login-input:focus {
+  border-bottom-color: #ffffff;
+}
+
+.login-input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.login-error {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #ffb4a8;
+  margin: 4px 0 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.login-status {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  margin: 4px 0 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.login-screen.is-hidden {
+  display: none;
+}
+
+/* ============================================================
+   СЦЕНА ПРЕЗЕНТАЦИИ
+   ============================================================ */
+
+.stage-wrapper {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0e1a33;
+}
+
+.stage-wrapper[hidden] {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  width: var(--stage-width);
+  height: var(--stage-height);
+  flex: 0 0 auto;
+  background: var(--color-bg);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+/* ============================================================
+   ОБЩИЙ ШАБЛОН СЛАЙДА
+   ============================================================ */
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: var(--stage-width);
+  height: var(--stage-height);
+  display: flex;
+  flex-direction: column;
+  padding: 34px 67px 40px 76px;
+  background: var(--color-bg);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.995);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+/* --- Верхняя строка: бренд / линия / номер слайда --- */
+
+.slide-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.slide-brand,
+.slide-number {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.slide-line {
+  flex: 1 1 auto;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-primary);
+}
+
+/* --- Блок названия слайда --- */
+
+.slide-title-block {
+  display: flex;
+  align-items: stretch;
+  gap: 25px;
+  min-height: 72px;
+  margin-top: 17px;
+  margin-bottom: 28px;
+  flex: 0 0 auto;
+}
+
+.slide-accent {
+  width: 10px;
+  min-height: 72px;
+  background: var(--color-primary);
+  flex: 0 0 auto;
+}
+
+.slide-title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+/* --- Тело слайда (контент / графики / видео) --- */
+
+.slide-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+.chart-container {
+  width: 100%;
+  height: 100%;
+}
+
+.video-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f6fb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.slide-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* ============================================================
+   ТИТУЛЬНЫЙ СЛАЙД
+   ============================================================ */
+
+.slide-cover {
+  /* position наследуется от .slide (absolute + inset:0) */
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  background: var(--color-primary);
+  overflow: hidden;
+}
+
+/* Левая графика — assets/img/taiwan.svg (518 x 810), блокинг как на 43.svg */
+.cover-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 518px;
+  height: 810px;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.cover-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 518px;
+  width: calc(var(--stage-width) - 518px);
+  height: 100%;
+  padding: 0 80px;
+}
+
+.cover-text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+
+.cover-eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0;
+}
+
+.cover-title {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1.15;
+  color: #ffffff;
+  margin: 0;
+}
+
+.cover-subtitle {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 18px;
+  color: #ffffff;
+  opacity: 0.75;
+  margin: 0;
+}
+
+/* --- Подпись авторов внизу титульного слайда --- */
+
+.cover-credits {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.cover-credits-line {
+  width: 2px;
+  height: 40px;
+  background: #ffffff;
+  opacity: 0.6;
+  flex: 0 0 auto;
+}
+
+.cover-credits-text {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #ffffff;
+  opacity: 0.75;
+  margin: 0;
+}
+
+/* ============================================================
+   СЛАЙДЫ С БОКОВЫМ ИЗОБРАЖЕНИЕМ (7, 8)
+   ============================================================ */
+
+.slide-feature {
+  /* position наследуется от .slide (absolute + inset:0) */
+  padding: 0;
+  overflow: hidden;
+}
+
+.feature-image {
+  position: absolute;
+  top: 0;
+  width: 518px;
+  height: 810px;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.slide-feature-left .feature-image {
+  left: 0;
+}
+
+/* cbphoto.svg — 608 x 810 */
+.slide-feature-right .feature-image {
+  right: 0;
+  width: 608px;
+}
+
+.feature-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 34px 67px 40px 76px;
+}
+
+.slide-feature-left .feature-content {
+  margin-left: 518px;
+}
+
+.slide-feature-right .feature-content {
+  margin-right: 608px;
+}
+
+.slide-title-lg {
+  font-size: 48px;
+}
+
+/* ============================================================
+   НАВИГАЦИЯ
+   ============================================================ */
+
+.nav-controls {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 50;
+}
+
+.nav-btn {
+  pointer-events: auto;
+  width: 33px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: none;
+  background: rgba(35, 75, 155, 0.08);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.nav-btn svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.12s ease;
+}
+
+.nav-btn:hover {
+  background: rgba(35, 75, 155, 0.16);
+}
+
+.nav-btn:active {
+  transform: scale(0.96);
+}
+
+/* Лёгкий "толчок" иконки в сторону перехода при нажатии */
+.nav-prev:active svg {
+  transform: translateX(-1.5px);
+}
+
+.nav-next:active svg {
+  transform: translateX(1.5px);
+}
+
+.nav-btn.is-disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ============================================================
+   PLOTLY — лёгкая унификация интерфейса графиков
+   ============================================================ */
+
+.chart-container .modebar {
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+.chart-container:hover .modebar {
+  opacity: 1;
+}
+
+/* ============================================================
+   ГРАФИК G1 — панель управления (слайд 1)
+   ============================================================ */
+
+.g1-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  gap: 10px;
+}
+
+.g1-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g1-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+/* --- Сегментированные переключатели (режим / тип значений) --- */
+
+.g1-segment {
+  display: flex;
+  flex: 0 0 auto;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.g1-segment[hidden] {
+  display: none;
+}
+
+.g1-seg-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-primary);
+  background: transparent;
+  border: none;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.g1-seg-btn + .g1-seg-btn {
+  border-left: 1px solid var(--color-primary);
+}
+
+.g1-seg-btn.is-active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.g1-seg-btn:hover:not(.is-active) {
+  background: var(--color-primary-08);
+}
+
+/* --- Чипы выбора стран --- */
+
+.g1-chips {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.g1-chip {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-primary);
+  padding: 7px 12px;
+  border: 1px solid var(--chart-grid);
+  border-radius: 999px;
+  background: #ffffff;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.g1-chip::before {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--chip-color, var(--chart-grid));
+  flex: 0 0 auto;
+}
+
+.g1-flag {
+  display: block;
+  width: 18px;
+  height: 13px;
+  border-radius: 2px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 1px rgba(35, 75, 155, 0.1);
+}
+
+.g1-chip:hover {
+  border-color: var(--color-primary-25);
+}
+
+.g1-chip:has(input:checked) {
+  border-color: var(--chip-color, var(--color-primary));
+  background: var(--chip-bg, var(--color-primary-08));
+}
+
+.g1-chip input {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--chip-color, var(--color-primary));
+  cursor: pointer;
+  margin: 0;
+}
+
+.g1-chip-locked {
+  cursor: default;
+  border-color: var(--chip-color, var(--color-primary-15));
+  background: var(--chip-bg, var(--color-primary-08));
+}
+
+.g1-chip-locked input {
+  cursor: default;
+}
+
+.g1-chip.is-limited {
+  opacity: 0.4;
+}
+
+.g1-chip.is-limited input {
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   СЛАЙД 2 — Состав ВВП и уровень благосостояния (G2a / G2b)
+   ============================================================ */
+
+.g2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.g2-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  gap: 10px;
+}
+
+.g2-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g2-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+/* --- Переключатель периода (G2a) --- */
+
+.g2-toggle-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-primary);
+  padding: 7px 12px;
+  border: 1px solid var(--chart-grid);
+  border-radius: 999px;
+  background: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.g2-toggle-btn:hover {
+  border-color: var(--color-primary-25);
+}
+
+.g2-toggle-btn.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+/* --- Слайдер года (G2b) --- */
+
+.g2-year {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.g2-year-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.g2-year-slider {
+  width: 150px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.g2-year-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+  min-width: 34px;
+  text-align: right;
+}
+
+/* ============================================================
+   СЛАЙД 3 — Производственная функция (сетка 2x2)
+   ============================================================ */
+
+.g3-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+}
+
+.g3-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 6px;
+}
+
+.g3-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g3-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+.g3-select {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+  padding: 6px 10px;
+  border: 1px solid var(--chart-grid);
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.g3-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--chart-grid);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-primary-25);
+}
+
+/* --- Блок 4: карточки методологической проверки --- */
+
+.g3-cards-panel {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.g3-cards-bg {
+  display: block;
+  position: absolute;
+  /* Низ SVG -- у самого низа слайда: компенсируем нижний padding
+     слайда (40px), на который .slide-body короче полной высоты,
+     и дополнительно опускаем картинку, чтобы она доходила до
+     самого нижнего края слайда. */
+  bottom: -140px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 155%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.g3-cards-title {
+  position: absolute;
+  top: 5%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.g3-cards-title-text {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-primary);
+}
+
+.g3-cards-source {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.g3-cards-row {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  width: 52%;
+  height: 56%;
+}
+
+.g3-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(35, 75, 155, 0.08);
+}
+
+.g3-card.is-good .g3-card-value {
+  color: #16a34a;
+}
+
+.g3-card-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.g3-card-label {
+  font-family: var(--font-title);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-primary);
+  line-height: 1.3;
+}
+
+/* ============================================================
+   СЛАЙД 4 — Демография (сетка 2x2)
+   ============================================================ */
+
+.g4-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+}
+
+.g4-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 6px;
+}
+
+.g4-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g4-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+/* ============================================================
+   СЛАЙД 5 — Инфляция (2 колонки)
+   ============================================================ */
+
+.g5-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.g5-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.g5-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g5-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+/* ============================================================
+   Слайд 6 — Жилищный кризис: small multiples 1x3
+   ============================================================ */
+
+.g7-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.g7-title {
+  flex: 0 0 auto;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--color-primary);
+}
+
+.g7-grid {
+  flex: 0 0 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 188px);
+  gap: 10px 14px;
+}
+
+.g7-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.g7-panel.is-highlight {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.04);
+}
+
+.g7-panel-title {
+  flex: 0 0 auto;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+  color: var(--color-primary);
+  margin-bottom: 2px;
+}
+
+.g7-panel.is-highlight .g7-panel-title {
+  color: #dc2626;
+}
+
+.g7-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g7-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 14px;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+/* ============================================================
+   Слайд "Госфинансы" (1x2)
+   ============================================================ */
+
+.g12-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.g12-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.g12-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g12-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+.g3-select-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.g12-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 14px;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+.g12-legend {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-primary);
+  padding-top: 4px;
+}
+
+.g12-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.g12-legend-item::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--dot-color, var(--color-primary));
+  flex: 0 0 auto;
+}
+
+.g12-legend-name {
+  flex: 1 1 auto;
+}
+
+.g12-legend-value {
+  font-weight: 600;
+}
+
+/* ============================================================
+   Слайд "Отраслевой баланс" (центральный график)
+   ============================================================ */
+
+.g13-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+}
+
+.g13-chart {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g13-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border: 1px solid var(--color-primary-25);
+  border-radius: 8px;
+  padding: 10px 20px;
+}
+
+/* ============================================================
+   Слайд 10 — Валюта и ставки (1x2)
+   ============================================================ */
+
+.g11-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.g11-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.g11-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g11-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+.g11-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border: 1px solid var(--color-primary-25);
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+.g11-callout-secondary {
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border-color: var(--color-primary-25);
+}
+
+/* ============================================================
+   Слайд "Деньги и ликвидность" (1x2)
+   ============================================================ */
+
+.g10-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.g10-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.g10-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g10-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+.g10-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border: 1px solid var(--color-primary-25);
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+/* ============================================================
+   Слайд "Внешняя торговля" (1x2)
+   ============================================================ */
+
+.g14-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.g14-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.g14-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g14-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+.g14-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border: 1px solid var(--color-primary-25);
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+.g14-panel-b {
+  position: relative;
+  padding-bottom: 220px;
+}
+
+.g14-tsmc-logo {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  width: 150px;
+  height: auto;
+  opacity: 0.95;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(35, 75, 155, 0.18);
+}
+
+.g14-corner-img {
+  position: absolute;
+  /* Сдвигаем в самый угол слайда, компенсируя внутренние отступы
+     .slide (67px справа, 40px снизу), как у .g3-cards-bg. */
+  right: -67px;
+  bottom: -40px;
+  width: 380px;
+  height: auto;
+  max-height: 220px;
+  object-fit: contain;
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.g14b-legend {
+  position: absolute;
+  left: 0;
+  right: 320px;
+  bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 3;
+}
+
+.g14b-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+.g14b-legend-swatch {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.g14b-legend-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.g14b-legend-value {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+/* ============================================================
+   СЛАЙД "География торговли" (g15)
+   ============================================================ */
+
+.g15-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+}
+
+.g15-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+.g15-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 20px;
+}
+
+.g15-chart {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  display: none;
+}
+
+.g15-body.is-tree .g15-chart {
+  display: block;
+}
+
+.g15-map-area {
+  flex: 1 1 60%;
+  min-width: 0;
+  min-height: 0;
+  display: none;
+  flex-direction: column;
+}
+
+.g15-list {
+  flex: 0 0 300px;
+  min-width: 0;
+  min-height: 0;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  padding: 2px 4px 2px 0;
+}
+
+.g15-body.is-map .g15-map-area,
+.g15-body.is-map .g15-list,
+.g15-body.is-tree .g15-list {
+  display: flex;
+}
+
+.g15-map-title {
+  flex: 0 0 auto;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-primary);
+  margin-bottom: 2px;
+}
+
+.g15-map {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.g15-map svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.g15-scale {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-primary-25);
+  margin-top: 4px;
+}
+
+.g15-scale-bar {
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.g15-list-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--color-primary-08);
+}
+
+.g15-list-item.is-other {
+  opacity: 0.7;
+}
+
+.g15-flag {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+  background-size: cover;
+  box-shadow: 0 0 0 1px rgba(35, 75, 155, 0.15);
+}
+
+.g15-flag.is-empty {
+  background: var(--color-primary-15);
+}
+
+.g15-list-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.g15-list-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+
+.g15-list-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g15-list-value {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.g15-list-bar-bg {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-primary-15);
+  overflow: hidden;
+}
+
+.g15-list-bar {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.g15-list-share {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-primary-25);
+  min-width: 38px;
+  text-align: right;
+}
+
+.g15-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border: 1px solid var(--color-primary-25);
+  border-radius: 8px;
+  padding: 10px 20px;
+}
+
+/* ============================================================
+   СЛАЙД "Функция потребления" (g16)
+   ============================================================ */
+
+.g16-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+}
+
+.g16-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--chart-grid);
+}
+
+.g16-chart {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g16-callout {
+  flex: 0 0 auto;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border: 1px solid var(--color-primary-25);
+  border-radius: 8px;
+  padding: 10px 20px;
+}
+
+/* ============================================================
+   СЛАЙД "Политика центрального банка" — G17 (Невозможная троица)
+   ============================================================ */
+
+.g17-grid {
+  display: flex;
+  align-items: stretch;
+  gap: 28px;
+  width: 100%;
+  height: 100%;
+}
+
+.g17-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.g17-panel-triangle {
+  flex: 1 1 52%;
+  min-width: 0;
+}
+
+.g17-panel .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g17-goals {
+  flex: 1 1 48%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.g17-goals-title {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-primary);
+}
+
+.g17-goal {
+  border: 1px solid var(--color-primary-15);
+  border-radius: 8px;
+  background: var(--color-primary-08);
+  padding: 10px 14px;
+}
+
+.g17-goal-title {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-primary);
+  margin-bottom: 4px;
+}
+
+.g17-goal-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: #1A1A2E;
+}
+
+/* ============================================================
+   СЛАЙД "Равенство платёжного баланса" — G18 (Sankey)
+   ============================================================ */
+
+.g18-grid {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.g18-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.g18-chart-wrap .chart-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.g18-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.g18-message {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-primary);
+  background: var(--color-primary-08);
+  border: 1px solid var(--color-primary-25);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+
+.g18-message strong {
+  color: #dc2626;
+}
+
+.g18-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-primary);
+}
+
+.g18-slider-wrap label {
+  font-weight: 600;
+}
+
+.g18-slider-wrap input[type="range"] {
+  -webkit-appearance: none;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--chart-grid);
+  outline: none;
+}
+
+.g18-slider-wrap input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--color-primary-25);
+  cursor: pointer;
+}
+
+.g18-slider-wrap input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--color-primary-25);
+  cursor: pointer;
+}

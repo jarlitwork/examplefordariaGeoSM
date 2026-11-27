@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Макроэкономический анализ Тайваня</title>
+
+<!-- Шрифты -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Plotly (графики будут подключаться позже) -->
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js" charset="utf-8"></script>
+
+<!-- Флаги стран (для слайда "География торговли") -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/7.2.3/css/flag-icons.min.css">
+
+<!-- Стили -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- ЭКРАН ВХОДА (КОД ДОСТУПА)                                     -->
+<!-- Фон экрана — assets/img/gate.svg (1440x810)                   -->
+<!-- ============================================================ -->
+<div id="login-screen" class="login-screen">
+  <div class="login-box">
+    <form id="login-form" class="login-form" autocomplete="off">
+      <label for="access-code" class="login-label">Введите код доступа</label>
+      <input type="text" id="access-code" class="login-input" autocomplete="off" autofocus>
+    </form>
+    <p id="login-error" class="login-error" hidden>Неверный код доступа</p>
+    <p id="login-status" class="login-status" hidden>Загрузка…</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- СЦЕНА ПРЕЗЕНТАЦИИ (1440 × 810)                                -->
+<!-- ============================================================ -->
+<div id="stage-wrapper" class="stage-wrapper" hidden>
+  <div id="stage" class="stage">
+
+    <!-- ====================== СЛАЙД 0 — ТИТУЛЬНЫЙ ====================== -->
+    <!-- Слева — графика assets/img/taiwan.svg (518x810), блокинг как на 43.svg -->
+    <section class="slide slide-cover active" data-slide="0">
+      <img class="cover-image" data-enc="assets/img/encrypted/Group 135.svg.enc" alt="" aria-hidden="true">
+      <div class="cover-content">
+        <div class="cover-text">
+          <p class="cover-eyebrow" data-editable>НИУ ВШЭ — Нижний Новгород</p>
+          <h1 class="cover-title" data-editable>Макроэкономический анализ непризнанной республики Тайвань</h1>
+        </div>
+        <div class="cover-credits">
+          <div class="cover-credits-line"></div>
+          <p class="cover-credits-text" data-editable>Проект подготовили: Орлов Григорий, Кузьмина Дарья, Литовченко Ярослав, Мингалеев Азат</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 1 ====================== -->
+    <section class="slide" data-slide="1">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>01</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Экономика Тайваня в мире</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g1-panel">
+          <div class="g1-controls">
+            <div class="g1-segment" id="g1-mode" role="group" aria-label="Режим отображения">
+              <button type="button" class="g1-seg-btn is-active" data-mode="abs">Абс. значения</button>
+              <button type="button" class="g1-seg-btn" data-mode="growth">Темп роста</button>
+            </div>
+            <div class="g1-segment" id="g1-real" role="group" aria-label="Тип значений" hidden>
+              <button type="button" class="g1-seg-btn is-active" data-real="nominal">Номинальный</button>
+              <button type="button" class="g1-seg-btn" data-real="real">Реальный</button>
+            </div>
+            <div class="g1-chips" id="g1-countries" role="group" aria-label="Страны">
+              <label class="g1-chip g1-chip-locked">
+                <input type="checkbox" data-country="Тайвань" checked disabled>
+                <img class="g1-flag" data-enc="assets/img/encrypted/Taiwan.svg.enc" alt="" aria-hidden="true">
+                <span>Тайвань</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" data-country="Корея">
+                <img class="g1-flag" data-enc="assets/img/encrypted/Korean Republic.svg.enc" alt="" aria-hidden="true">
+                <span>Корея</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" data-country="Япония">
+                <img class="g1-flag" data-enc="assets/img/encrypted/Japan.svg.enc" alt="" aria-hidden="true">
+                <span>Япония</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" data-country="Сингапур">
+                <img class="g1-flag" data-enc="assets/img/encrypted/Singapore.svg.enc" alt="" aria-hidden="true">
+                <span>Сингапур</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" data-country="Китай">
+                <img class="g1-flag" data-enc="assets/img/encrypted/China.svg.enc" alt="" aria-hidden="true">
+                <span>Китай</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" data-country="Индия">
+                <img class="g1-flag" data-enc="assets/img/encrypted/India.svg.enc" alt="" aria-hidden="true">
+                <span>Индия</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" data-country="Мир">
+                <img class="g1-flag" data-enc="assets/img/encrypted/Earth.svg.enc" alt="" aria-hidden="true">
+                <span>Мир</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" data-country="avg">
+                <span>Среднее по региону</span>
+              </label>
+            </div>
+            <button type="button" class="g2-toggle-btn" id="g1-period-2000" data-period="2000s">С 2000 г.</button>
+          </div>
+          <div class="chart-container" id="chart-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 2 ====================== -->
+    <section class="slide" data-slide="2">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>02</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Состав ВВП и уровень благосостояния</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g2-grid">
+          <div class="g2-panel">
+            <div class="g2-controls">
+              <div class="g1-chips" id="g2a-series" role="group" aria-label="Показатели на душу населения">
+                <label class="g1-chip">
+                  <input type="checkbox" data-series="gdp" checked>
+                  <span>ВВП на душу</span>
+                </label>
+                <label class="g1-chip">
+                  <input type="checkbox" data-series="gni" checked>
+                  <span>ВНД на душу</span>
+                </label>
+                <label class="g1-chip">
+                  <input type="checkbox" data-series="ni" checked>
+                  <span>НД на душу</span>
+                </label>
+                <label class="g1-chip">
+                  <input type="checkbox" data-series="c" checked>
+                  <span>C на душу</span>
+                </label>
+              </div>
+              <button type="button" class="g2-toggle-btn" id="g2a-period-2000" data-period="2000s">С 2000 г.</button>
+            </div>
+            <div class="chart-container" id="chart-2a"></div>
+          </div>
+          <div class="g2-panel">
+            <div class="g2-controls">
+              <div class="g1-segment" id="g2b-currency" role="group" aria-label="Валюта">
+                <button type="button" class="g1-seg-btn is-active" data-currency="ntd">NT$</button>
+                <button type="button" class="g1-seg-btn" data-currency="usd">USD</button>
+              </div>
+              <div class="g2-year" role="group" aria-label="Год">
+                <span class="g2-year-label">Год</span>
+                <input type="range" id="g2b-year" class="g2-year-slider" min="1981" max="2025" step="1" value="2025">
+                <span class="g2-year-value" id="g2b-year-value">2025</span>
+              </div>
+            </div>
+            <div class="chart-container" id="chart-2b"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 3 ====================== -->
+    <section class="slide" data-slide="3">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>03</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Производственная функция</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g3-grid">
+          <div class="g3-panel">
+            <div class="g3-controls">
+              <div class="g1-segment" id="g3a-alpha" role="group" aria-label="Коэффициент альфа">
+                <button type="button" class="g1-seg-btn is-active" data-alpha="fixed">α фикс. 0.5</button>
+                <button type="button" class="g1-seg-btn" data-alpha="var">α переменное</button>
+              </div>
+              <button type="button" class="g2-toggle-btn" id="g3a-period-2000" data-period="2000s">С 2000 г.</button>
+            </div>
+            <div class="chart-container" id="chart-3a"></div>
+          </div>
+          <div class="g3-panel">
+            <div class="chart-container" id="chart-3c"></div>
+          </div>
+          <div class="g3-panel">
+            <div class="g3-controls">
+              <select class="g3-select" id="g3b-view" aria-label="Показатель">
+                <option value="ylyk" selected>K/L, Y/L и Y/K — Производительность</option>
+                <option value="mpk">MPK = α·Y/K</option>
+                <option value="log">Y, K, L (log, 1981 = 100)</option>
+              </select>
+              <button type="button" class="g2-toggle-btn" id="g3b-period-2000" data-period="2000s">С 2000 г.</button>
+            </div>
+            <div class="chart-container" id="chart-3b"></div>
+          </div>
+          <div class="g3-panel">
+            <div class="g3-cards-panel">
+              <img class="g3-cards-bg" data-enc="assets/img/encrypted/Group 106.svg.enc" alt="" aria-hidden="true">
+              <div class="g3-cards-title">
+                <span class="g3-cards-title-text">Проверка расчетов</span>
+                <span class="g3-cards-source">Источник: Penn World Table (PWT)</span>
+              </div>
+              <div class="g3-cards-row">
+                <div class="g3-card is-good">
+                  <div class="g3-card-value">1.000</div>
+                  <div class="g3-card-label">Корреляция Y</div>
+                </div>
+                <div class="g3-card is-good">
+                  <div class="g3-card-value">0.997</div>
+                  <div class="g3-card-label">Корреляция K</div>
+                </div>
+                <div class="g3-card is-good">
+                  <div class="g3-card-value">0.979</div>
+                  <div class="g3-card-label">Корреляция L</div>
+                </div>
+                <div class="g3-card is-good">
+                  <div class="g3-card-value">5,5%</div>
+                  <div class="g3-card-label">δ — норма списания<br>(PWT: 5,0–5,9%)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 4 ====================== -->
+    <section class="slide" data-slide="4">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>04</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Демография и рынок труда</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g4-grid">
+          <div class="g4-panel">
+            <div class="chart-container" id="chart-4a"></div>
+          </div>
+          <div class="g4-panel">
+            <div class="chart-container" id="chart-4b"></div>
+          </div>
+          <div class="g4-panel">
+            <div class="chart-container" id="chart-4d"></div>
+          </div>
+          <div class="g4-panel">
+            <div class="g4-controls">
+              <div class="g1-segment" id="g4c-period" role="group" aria-label="Период">
+                <button type="button" class="g1-seg-btn is-active" data-period="full">Полный</button>
+                <button type="button" class="g1-seg-btn" data-period="before2000">До 2000</button>
+                <button type="button" class="g1-seg-btn" data-period="after2000">После 2000</button>
+              </div>
+            </div>
+            <div class="chart-container" id="chart-4c"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 5 — Инфляция ====================== -->
+    <section class="slide" data-slide="5">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>05</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Инфляция</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g5-grid">
+          <div class="g5-panel">
+            <div class="g5-controls">
+              <div class="g1-chips" id="g5a-index" role="group" aria-label="Индексы инфляции">
+                <label class="g1-chip">
+                  <input type="checkbox" data-index="fisher" checked>
+                  <span>Индекс Фишера</span>
+                </label>
+                <label class="g1-chip">
+                  <input type="checkbox" data-index="paasche">
+                  <span>Дефлятор (Пааше)</span>
+                </label>
+                <label class="g1-chip">
+                  <input type="checkbox" data-index="cpi">
+                  <span>ИПЦ (CPI)</span>
+                </label>
+                <label class="g1-chip">
+                  <input type="checkbox" data-index="house">
+                  <span>Цены жилья</span>
+                </label>
+              </div>
+            </div>
+            <div class="chart-container" id="chart-5a"></div>
+          </div>
+          <div class="g5-panel">
+            <div class="g5-controls">
+              <div class="g1-segment" id="g5b-period" role="group" aria-label="Период">
+                <button type="button" class="g1-seg-btn is-active" data-period="full">Полный</button>
+                <button type="button" class="g1-seg-btn" data-period="before1995">До 1995</button>
+                <button type="button" class="g1-seg-btn" data-period="after1995">После 1995</button>
+              </div>
+            </div>
+            <div class="chart-container" id="chart-5b"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 6 — Жилищный кризис Тайваня ====================== -->
+    <!-- Блокинг как на 342.svg: слева во весь экран assets/img/house.svg (518x810) -->
+    <section class="slide slide-feature slide-feature-left" data-slide="6">
+      <img class="feature-image" data-enc="assets/img/encrypted/house.svg.enc" alt="" aria-hidden="true">
+      <div class="feature-content">
+        <header class="slide-header">
+          <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+          <div class="slide-line"></div>
+          <div class="slide-number" data-editable>06</div>
+        </header>
+        <div class="slide-title-block">
+          <div class="slide-accent"></div>
+          <h1 class="slide-title slide-title-lg" data-editable>Жилищный кризис Тайваня</h1>
+        </div>
+        <div class="slide-body">
+          <div class="g7-wrap">
+            <div class="g7-title">Жилищный кризис: индекс цен на жильё по городам (2000 = 100)</div>
+            <div class="g7-grid">
+              <div class="g7-panel" id="g7-panel-1">
+                <div class="g7-panel-title" id="g7-title-1"></div>
+                <div class="chart-container" id="chart-7-1"></div>
+              </div>
+              <div class="g7-panel" id="g7-panel-2">
+                <div class="g7-panel-title" id="g7-title-2"></div>
+                <div class="chart-container" id="chart-7-2"></div>
+              </div>
+              <div class="g7-panel" id="g7-panel-3">
+                <div class="g7-panel-title" id="g7-title-3"></div>
+                <div class="chart-container" id="chart-7-3"></div>
+              </div>
+              <div class="g7-panel" id="g7-panel-4">
+                <div class="g7-panel-title" id="g7-title-4"></div>
+                <div class="chart-container" id="chart-7-4"></div>
+              </div>
+              <div class="g7-panel" id="g7-panel-5">
+                <div class="g7-panel-title" id="g7-title-5"></div>
+                <div class="chart-container" id="chart-7-5"></div>
+              </div>
+              <div class="g7-panel" id="g7-panel-6">
+                <div class="g7-panel-title" id="g7-title-6"></div>
+                <div class="chart-container" id="chart-7-6"></div>
+              </div>
+              <div class="g7-panel" id="g7-panel-7">
+                <div class="g7-panel-title" id="g7-title-7"></div>
+                <div class="chart-container" id="chart-7-7"></div>
+              </div>
+              <div class="g7-panel" id="g7-panel-8">
+                <div class="g7-panel-title" id="g7-title-8"></div>
+                <div class="chart-container" id="chart-7-8"></div>
+              </div>
+            </div>
+            <div class="g7-callout" id="g7-callout"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 7 — Политика центрального банка ====================== -->
+    <!-- Блокинг как на cbpage.svg: справа во весь экран assets/img/cbphoto.svg (608x810) -->
+    <section class="slide slide-feature slide-feature-right" data-slide="7">
+      <img class="feature-image" data-enc="assets/img/encrypted/cbphoto.svg.enc" alt="" aria-hidden="true">
+      <div class="feature-content">
+        <header class="slide-header">
+          <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+          <div class="slide-line"></div>
+          <div class="slide-number" data-editable>07</div>
+        </header>
+        <div class="slide-title-block">
+          <div class="slide-accent"></div>
+          <h1 class="slide-title slide-title-lg" data-editable>Политика центрального банка</h1>
+        </div>
+        <div class="slide-body">
+          <div class="g17-grid">
+            <div class="g17-panel g17-panel-triangle">
+              <div class="chart-container" id="chart-17a"></div>
+            </div>
+            <div class="g17-goals">
+              <div class="g17-goals-title">Цели ЦБ на 2025 год</div>
+              <div class="g17-goal">
+                <div class="g17-goal-title">1. Целевой уровень инфляции (CPI)</div>
+                <div class="g17-goal-text">Центральный банк Тайваня традиционно использует уровень 2,0% как ключевую «линию предупреждения». Цель монетарной политики — удерживать инфляцию ниже этого порога.</div>
+              </div>
+              <div class="g17-goal">
+                <div class="g17-goal-title">2. Учётная ставка (Discount Rate)</div>
+                <div class="g17-goal-text">В первой половине 2024 года базовая ставка была повышена до 2,00%. Решения по её изменению или сохранению в течение 2025 года принимаются на ежеквартальных заседаниях CBC; для точной оценки необходим аудит официальных протоколов банка.</div>
+              </div>
+              <div class="g17-goal">
+                <div class="g17-goal-title">3. Контроль рынка недвижимости</div>
+                <div class="g17-goal-text">CBC официально реализует меры выборочного кредитного контроля (включая масштабный 7-й раунд ограничений, запущенный в сентябре 2024 года). Их цель — снижение доли кредитов под залог недвижимости в общем объёме банковского портфеля и ограничение LTV для снижения спекуляций.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 8 — Равенство платёжного баланса ====================== -->
+    <section class="slide" data-slide="8">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>08</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Равенство платёжного баланса</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g18-grid">
+          <div class="g18-chart-wrap">
+            <div class="chart-container" id="chart-18"></div>
+          </div>
+          <div class="g18-side">
+            <div class="g18-message" id="g18-message"></div>
+            <div class="g18-slider-wrap">
+              <label for="g18-year-slider">Год: <span id="g18-year-label">2024</span></label>
+              <input type="range" id="g18-year-slider" min="2010" max="2024" step="1" value="2024">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 9 ====================== -->
+    <section class="slide" data-slide="9">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>09</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Деньги и ликвидность</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g10-grid">
+          <div class="g10-panel">
+            <div class="g10-controls">
+              <label class="g1-chip" id="g10a-show-h-toggle">
+                <input type="checkbox" id="g10a-show-h">
+                <span>Денежная база H</span>
+              </label>
+              <label class="g1-chip" id="g10a-normalize-toggle">
+                <input type="checkbox" id="g10a-normalize">
+                <span>% от ВВП</span>
+              </label>
+            </div>
+            <div class="chart-container" id="chart-10a"></div>
+            <div class="g10-callout" id="g10a-callout"></div>
+          </div>
+          <div class="g10-panel">
+            <div class="chart-container" id="chart-10b"></div>
+            <div class="g10-callout" id="g10b-callout"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 10 ====================== -->
+    <section class="slide" data-slide="10">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>10</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Валюта и ставки</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g11-grid">
+          <div class="g11-panel">
+            <div class="chart-container" id="chart-11a"></div>
+            <div class="g11-callout" id="g11a-callout-key"></div>
+            <div class="g11-callout g11-callout-secondary" id="g11a-callout-secondary"></div>
+          </div>
+          <div class="g11-panel">
+            <div class="g11-controls">
+              <select class="g3-select" id="g11b-view">
+                <option value="v1">Депозитные/кредитные ставки</option>
+                <option value="v2">Реальная vs номинальная</option>
+                <option value="v3">Нормы резервирования</option>
+              </select>
+            </div>
+            <div class="chart-container" id="chart-11b"></div>
+            <div class="g11-callout" id="g11b-callout"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 11 ====================== -->
+    <section class="slide" data-slide="11">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>11</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Госфинансы</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g12-grid">
+          <div class="g12-panel">
+            <div class="g12-controls">
+              <select class="g3-select" id="g12a-view">
+                <option value="pct" selected>Расходы и дефицит, % ВВП</option>
+                <option value="abs">Расходы и дефицит, абс.</option>
+              </select>
+              <label class="g1-chip" id="g12a-currency-toggle">
+                <input type="checkbox" id="g12a-currency">
+                <span>NTD вместо USD</span>
+              </label>
+            </div>
+            <div class="chart-container" id="chart-12a"></div>
+            <div class="g12-callout" id="g12a-callout"></div>
+          </div>
+          <div class="g12-panel">
+            <div class="g12-controls">
+              <label class="g3-select-label">Год:
+                <select class="g3-select" id="g12b-year">
+                  <option value="2024" selected>2024</option>
+                  <option value="2025">2025</option>
+                </select>
+              </label>
+            </div>
+            <div class="chart-container" id="chart-12b"></div>
+            <div class="g12-legend" id="g12b-legend"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 12 ====================== -->
+    <section class="slide" data-slide="12">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>12</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Отраслевой баланс</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g13-wrap">
+          <div class="chart-container g13-chart" id="chart-13"></div>
+          <div class="g13-callout" id="g13-callout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 13 — Потребление ====================== -->
+    <section class="slide" data-slide="13">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>13</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Функция потребления</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g16-wrap">
+          <div class="g16-controls">
+            <div class="g1-segment" id="g16-period" role="group" aria-label="Период">
+              <button type="button" class="g1-seg-btn is-active" data-period="full">1981–2025</button>
+              <button type="button" class="g1-seg-btn" data-period="early">1981–2000</button>
+              <button type="button" class="g1-seg-btn" data-period="late">2000–2025</button>
+            </div>
+          </div>
+          <div class="chart-container g16-chart" id="chart-16"></div>
+          <div class="g16-callout" id="g16-callout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 14 — Внешняя торговля ====================== -->
+    <section class="slide" data-slide="14">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>14</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>Внешняя торговля</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g14-grid">
+          <div class="g14-panel">
+            <div class="g14-controls">
+              <label class="g1-chip">
+                <input type="checkbox" id="g14a-currency">
+                <span>NTD вместо USD</span>
+              </label>
+              <label class="g1-chip">
+                <input type="checkbox" id="g14a-normalize">
+                <span>% от ВВП</span>
+              </label>
+            </div>
+            <div class="chart-container" id="chart-14a"></div>
+            <div class="g14-callout" id="g14a-callout"></div>
+          </div>
+          <div class="g14-panel g14-panel-b">
+            <div class="g14-controls">
+              <select class="g3-select" id="g14b-view">
+                <option value="export">Экспорт</option>
+                <option value="import">Импорт</option>
+              </select>
+            </div>
+            <div class="chart-container" id="chart-14b"></div>
+            <div class="g14-callout" id="g14b-callout"></div>
+            <div class="g14b-legend" id="g14b-legend"></div>
+          </div>
+          <img class="g14-tsmc-logo" data-enc="assets/img/encrypted/tsmc 1.svg.enc" alt="TSMC" aria-hidden="true">
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== СЛАЙД 15 — География торговли ====================== -->
+    <section class="slide" data-slide="15">
+      <header class="slide-header">
+        <div class="slide-brand" data-editable>HSE Nizhny Novgorod</div>
+        <div class="slide-line"></div>
+        <div class="slide-number" data-editable>15</div>
+      </header>
+      <div class="slide-title-block">
+        <div class="slide-accent"></div>
+        <h1 class="slide-title" data-editable>География торговли</h1>
+      </div>
+      <div class="slide-body">
+        <div class="g15-wrap">
+          <div class="g15-controls">
+            <select class="g3-select" id="g15-view">
+              <option value="region-export">Карта по регионам — экспорт</option>
+              <option value="region-import">Карта по регионам — импорт</option>
+              <option value="tree-export">Treemap — экспорт (топ-15)</option>
+              <option value="tree-import">Treemap — импорт (топ-15)</option>
+            </select>
+          </div>
+          <div class="g15-body" id="g15-body">
+            <div class="g15-map-area">
+              <div class="g15-map-title" id="g15-map-title"></div>
+              <div class="g15-map" id="g15-map"></div>
+              <div class="g15-scale" id="g15-scale"></div>
+            </div>
+            <div class="g15-list" id="g15-list"></div>
+            <div class="chart-container g15-chart" id="chart-15"></div>
+          </div>
+          <div class="g15-callout" id="g15-callout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== НАВИГАЦИЯ ====================== -->
+    <div class="nav-controls">
+      <button id="nav-prev" class="nav-btn nav-prev" aria-label="Предыдущий слайд" title="Назад">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5l-7 7 7 7" stroke="#234B9B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button id="nav-next" class="nav-btn nav-next" aria-label="Следующий слайд" title="Далее">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 5l7 7-7 7" stroke="#234B9B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Кастомный курсор-точка -->
+  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
+</div>
+
+<!-- Скрипты -->
+<!--
+  Данные, скрипты графиков и часть картинок хранятся в зашифрованном
+  виде (js/encrypted/*.enc, assets/img/encrypted/*.enc) и
+  расшифровываются в main.js после ввода правильного кода доступа.
+  См. tools/encrypt-assets.js для пересборки .enc файлов.
+-->
+<script src="js/main.js"></script>
+</body>
+</html>
